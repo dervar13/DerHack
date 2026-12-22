@@ -18,13 +18,51 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout DerHack source
+      - name: Checkout repository
         uses: actions/checkout@v7
 
-      # This official Geode action installs its own Geode CLI, downloads the
-      # SDK version from mod.json, installs Win64 SDK binaries, and runs CMake.
-      # No Geode SDK needs to be preinstalled on the GitHub runner.
-      - name: Install Geode SDK and build DerHack
+      # GitHub's file uploader may leave the project inside a top-level
+      # DerHack/ directory. Find the folder that contains BOTH CMakeLists.txt
+      # and mod.json, whether it is at the repository root or one level below.
+      - name: Locate DerHack project folder
+        id: locate-project
+        shell: pwsh
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $candidate = $null
+
+          $rootCMake = Join-Path $workspace 'CMakeLists.txt'
+          $rootMod = Join-Path $workspace 'mod.json'
+          if ((Test-Path $rootCMake) -and (Test-Path $rootMod)) {
+            $candidate = $workspace
+          }
+          else {
+            $cmakeMatches = @(Get-ChildItem -Path $workspace -Filter 'CMakeLists.txt' -File -Recurse |
+              Where-Object {
+                $_.FullName -notmatch '[\\/]\.git[\\/]' -and
+                (Test-Path (Join-Path $_.DirectoryName 'mod.json'))
+              })
+
+            if ($cmakeMatches.Count -gt 0) {
+              $candidate = $cmakeMatches[0].DirectoryName
+            }
+          }
+
+          if (-not $candidate) {
+            Write-Host 'Repository contents:'
+            Get-ChildItem -Path $workspace -Force | Format-Table Name, Mode
+            throw 'Could not find a project folder containing both CMakeLists.txt and mod.json. Make sure the DerHack project files were uploaded to GitHub.'
+          }
+
+          $relativePath = [System.IO.Path]::GetRelativePath($workspace, $candidate)
+          if ([string]::IsNullOrWhiteSpace($relativePath)) { $relativePath = '.' }
+          $relativePath = $relativePath.Replace('\', '/')
+          "path=$relativePath" >> $env:GITHUB_OUTPUT
+          Write-Host "Using DerHack project folder: $relativePath"
+
+      # The official action installs Geode CLI, the SDK version specified in
+      # mod.json, and the platform binaries before configuring and compiling.
+      - name: Build DerHack with the official Geode action
         id: geode-build
         uses: geode-sdk/build-geode-mod@main
         with:
@@ -32,7 +70,7 @@ jobs:
           cli: latest
           target: Win64
           build-config: Release
-          path: .
+          path: ${{ steps.locate-project.outputs.path }}
           use-cpm-cache: true
 
       - name: Upload DerHack package
