@@ -1,0 +1,101 @@
+{
+  "geode": "v6.1.0",
+  "gd": "2.2091",
+  "id": "dervar.derhack",
+  "name": "DerHack",
+  "version": "v0.1.0",
+  "developer": "Dervar",
+  "description": "MegaHack-inspired mod menu foundation for Geometry Dash 2.2091 on Windows.",
+  "settings": {
+    "section-player": {
+      "type": "title",
+      "name": "Player"
+    },
+    "noclip": {
+      "type": "bool",
+      "name": "Noclip",
+      "default": false,
+      "description": "Configuration toggle; gameplay hook is not implemented yet."
+    },
+    "speedhack": {
+      "type": "bool",
+      "name": "Speedhack",
+      "default": false,
+      "description": "Configuration toggle; gameplay hook is not implemented yet."
+    },
+    "speedhack-value": {
+      "type": "float",
+      "name": "Speed multiplier",
+      "default": 1.0,
+      "min": 0.1,
+      "max": 5.0
+    },
+    "section-bypass": {
+      "type": "title",
+      "name": "Bypass"
+    },
+    "fps-bypass": {
+      "type": "bool",
+      "name": "FPS Bypass",
+      "default": false,
+      "description": "Configuration toggle; engine timing hook is not implemented yet."
+    },
+    "fps-value": {
+      "type": "int",
+      "name": "Target FPS",
+      "default": 240,
+      "min": 30,
+      "max": 1000
+    },
+    "tps-bypass": {
+      "type": "bool",
+      "name": "TPS Bypass",
+      "default": false,
+      "description": "Configuration toggle; engine timing hook is not implemented yet."
+    },
+    "section-visuals": {
+      "type": "title",
+      "name": "Visuals"
+    },
+    "show-hitboxes": {
+      "type": "bool",
+      "name": "Show Hitboxes",
+      "default": false,
+      "description": "Configuration toggle; collision rendering is not implemented yet."
+    },
+    "section-level": {
+      "type": "title",
+      "name": "Level"
+    },
+    "instant-complete": {
+      "type": "bool",
+      "name": "Instant Complete",
+      "default": false,
+      "description": "Configuration toggle; gameplay hook is not implemented yet."
+    },
+    "practice-music": {
+      "type": "bool",
+      "name": "Practice Music",
+      "default": true,
+      "description": "Configuration toggle; audio hook is not implemented yet."
+    },
+    "startpos-switcher": {
+      "type": "bool",
+      "name": "Startpos Switcher",
+      "default": false,
+      "description": "Configuration toggle; start-position UI is not implemented yet."
+    },
+    "level-edit": {
+      "type": "bool",
+      "name": "Level Edit",
+      "default": false,
+      "description": "Configuration toggle; editor hook is not implemented yet."
+    },
+    "copy-hack": {
+      "type": "bool",
+      "name": "Copy Hack",
+      "default": false,
+      "description": "Configuration toggle; level-copy hook is not implemented yet."
+    }
+  }
+}
