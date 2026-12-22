@@ -13,7 +13,7 @@ The following gameplay features are **not implemented yet**: Noclip, Speedhack, 
 - Geometry Dash **2.2091** (Steam Windows build)
 - Geode **v6.1.0 or newer compatible SDK**; Geode v6.0.0 was the first stable release with 2.2091 support
 - Geode CLI v4 or newer
-- CMake **3.29+**
+- CMake **3.21+**
 - LLVM/Clang, Ninja, Git, and Visual Studio 2022 Build Tools with Desktop development with C++ / Windows SDK
 
 See the official Geode C++ setup guide: https://docs.geode-sdk.org/getting-started/cpp-stuff/
@@ -24,8 +24,20 @@ Open PowerShell in this folder and run:
 
 ```powershell
 geode sdk install
-geode sdk install-binaries
-geode build
+geode build --ninja
+```
+
+The `CMakeLists.txt` follows the Geode SDK project layout: it reads the `GEODE_SDK`
+environment variable, adds the SDK with `add_subdirectory`, and calls
+`setup_geode_mod(DerHack)`. The Geode CLI/build action supplies the SDK path.
+
+If you configure CMake manually, make sure `GEODE_SDK` points to the installed
+Geode SDK directory before running CMake. With Ninja available, the equivalent
+commands are:
+
+```powershell
+cmake -S . -B build -G Ninja
+cmake --build build --config Release
 ```
 
 If your installed SDK is not v6.1.0, install the matching Geode SDK and make sure the `geode` requirement in `mod.json` matches the SDK you are actually building against.

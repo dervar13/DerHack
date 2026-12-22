@@ -11,6 +11,6 @@ This project includes `.github/workflows/build.yml` for a Windows x64 cloud buil
 6. Extract the artifact. If it contains a `.geode` package, install it using Geode's in-game **Install from file** option or place it in the game's `geode/mods` folder while the game is closed.
 
 ## Important
-- The workflow compiles for Windows x64 using the Geode SDK version declared in `mod.json` (`v6.1.0`).
+- The workflow compiles for Windows x64 using the Geode SDK version declared in `mod.json` (`v6.1.0`). The Geode build action supplies `GEODE_SDK` to CMake.
 - A successful compilation does not mean every listed cheat is implemented. In this starter project, the feature entries are settings/configuration placeholders; gameplay hooks and the MegaHack-style custom menu still need implementation and testing.
 - If GitHub Actions reports an SDK or build error, open the failed run and share the first relevant error section (not any secrets or access tokens).
