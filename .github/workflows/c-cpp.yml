@@ -14,24 +14,28 @@ permissions:
 
 jobs:
   build-windows:
-    name: Build DerHack for Windows x64
+    name: Build DerHack for Windows x64 (GD 2.2091)
     runs-on: windows-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout DerHack source
         uses: actions/checkout@v7
 
-      - name: Build with the Geode SDK
+      # This official Geode action installs its own Geode CLI, downloads the
+      # SDK version from mod.json, installs Win64 SDK binaries, and runs CMake.
+      # No Geode SDK needs to be preinstalled on the GitHub runner.
+      - name: Install Geode SDK and build DerHack
         id: geode-build
         uses: geode-sdk/build-geode-mod@main
         with:
-          # Use the exact Geode SDK version declared in mod.json.
           sdk: given
           cli: latest
           target: Win64
           build-config: Release
+          path: .
+          use-cpm-cache: true
 
-      - name: Upload compiled Geode package
+      - name: Upload DerHack package
         uses: actions/upload-artifact@v7
         with:
           name: DerHack-Windows-x64
