@@ -1,44 +1,82 @@
-cmake_minimum_required(VERSION 3.21)
+name: DerHack C++ Build
 
-project(DerHack VERSION 0.1.0 LANGUAGES CXX)
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
-# Geode mods use C++23 and hidden symbol visibility.
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+permissions:
+  contents: read
 
-# Geode CLI (or the Geode build action on GitHub) provides GEODE_SDK.
-if (NOT DEFINED ENV{GEODE_SDK} OR "$ENV{GEODE_SDK}" STREQUAL "")
-    message(FATAL_ERROR
-        "Geode SDK was not found. Set the GEODE_SDK environment variable "
-        "to your Geode SDK directory, or build the project with Geode CLI (geode build)."
-    )
-endif()
+jobs:
+  build-windows:
+    name: Build DerHack for Windows x64 (GD 2.2091)
+    runs-on: windows-latest
 
-set(GEODE_SDK_PATH "$ENV{GEODE_SDK}")
-if (NOT EXISTS "${GEODE_SDK_PATH}/CMakeLists.txt")
-    message(FATAL_ERROR
-        "GEODE_SDK points to '${GEODE_SDK_PATH}', but no CMakeLists.txt was found there. "
-        "Reinstall the Geode SDK with: geode sdk install"
-    )
-endif()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-# Include every C++ source file under src/. CONFIGURE_DEPENDS makes CMake
-# re-scan the folder automatically when source files are added or removed.
-file(GLOB_RECURSE DERHACK_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
-)
+      # GitHub's file uploader may leave the project inside a top-level
+      # DerHack/ directory. Find the folder that contains BOTH CMakeLists.txt
+      # and mod.json, whether it is at the repository root or one level below.
+      - name: Locate DerHack project folder
+        id: locate-project
+        shell: pwsh
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $candidate = $null
 
-if (NOT DERHACK_SOURCES)
-    message(FATAL_ERROR "No C++ source files were found in src/.")
-endif()
+          $rootCMake = Join-Path $workspace 'CMakeLists.txt'
+          $rootMod = Join-Path $workspace 'mod.json'
+          if ((Test-Path $rootCMake) -and (Test-Path $rootMod)) {
+            $candidate = $workspace
+          }
+          else {
+            $cmakeMatches = @(Get-ChildItem -Path $workspace -Filter 'CMakeLists.txt' -File -Recurse |
+              Where-Object {
+                $_.FullName -notmatch '[\\/]\.git[\\/]' -and
+                (Test-Path (Join-Path $_.DirectoryName 'mod.json'))
+              })
 
-add_library(${PROJECT_NAME} SHARED ${DERHACK_SOURCES})
+            if ($cmakeMatches.Count -gt 0) {
+              $candidate = $cmakeMatches[0].DirectoryName
+            }
+          }
 
-# Load the Geode SDK CMake project and configure packaging/linking for this mod.
-add_subdirectory(
-    "${GEODE_SDK_PATH}"
-    "${CMAKE_CURRENT_BINARY_DIR}/geode"
-)
-setup_geode_mod(${PROJECT_NAME})
+          if (-not $candidate) {
+            Write-Host 'Repository contents:'
+            Get-ChildItem -Path $workspace -Force | Format-Table Name, Mode
+            throw 'Could not find a project folder containing both CMakeLists.txt and mod.json. Make sure the DerHack project files were uploaded to GitHub.'
+          }
+
+          $relativePath = [System.IO.Path]::GetRelativePath($workspace, $candidate)
+          if ([string]::IsNullOrWhiteSpace($relativePath)) { $relativePath = '.' }
+          $relativePath = $relativePath.Replace('\', '/')
+          "path=$relativePath" >> $env:GITHUB_OUTPUT
+          Write-Host "Using DerHack project folder: $relativePath"
+
+      # The official action installs Geode CLI, the SDK version specified in
+      # mod.json, and the platform binaries before configuring and compiling.
+      - name: Build DerHack with the official Geode action
+        id: geode-build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: given
+          cli: latest
+          target: Win64
+          build-config: Release
+          path: ${{ steps.locate-project.outputs.path }}
+          use-cpm-cache: true
+
+      - name: Upload DerHack package
+        uses: actions/upload-artifact@v7
+        with:
+          name: DerHack-Windows-x64
+          path: ${{ steps.geode-build.outputs.build-output }}/*.geode
+          if-no-files-found: error
+          retention-days: 14

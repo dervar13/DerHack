@@ -13,7 +13,7 @@ The following gameplay features are **not implemented yet**: Noclip, Speedhack, 
 - Geometry Dash **2.2091** (Steam Windows build)
 - Geode **v6.1.0 or newer compatible SDK**; Geode v6.0.0 was the first stable release with 2.2091 support
 - Geode CLI v4 or newer
-- CMake **3.21+**
+- CMake **3.29+**
 - LLVM/Clang, Ninja, Git, and Visual Studio 2022 Build Tools with Desktop development with C++ / Windows SDK
 
 See the official Geode C++ setup guide: https://docs.geode-sdk.org/getting-started/cpp-stuff/
@@ -27,7 +27,7 @@ geode sdk install
 geode build --ninja
 ```
 
-The `CMakeLists.txt` follows the Geode SDK project layout: it reads the `GEODE_SDK`
+For local builds, the `CMakeLists.txt` follows the Geode SDK project layout: it reads the `GEODE_SDK`
 environment variable, adds the SDK with `add_subdirectory`, and calls
 `setup_geode_mod(DerHack)`. The Geode CLI/build action supplies the SDK path.
 
@@ -65,3 +65,7 @@ Then launch Geometry Dash and open Geode -> Mods -> DerHack -> Settings. If your
 - This project has not been compiled against your local Geode SDK or tested in-game in this environment.
 - Do not assume a toggle changes gameplay until its hook is implemented and verified.
 - MegaHack is a separate product; DerHack uses an independently authored, MegaHack-inspired layout/configuration approach.
+
+## Облачная сборка Windows
+
+GitHub Actions workflow находится в `.github/workflows/c-pp.yml`. Инструкция: `CLOUD-BUILD.md`.
